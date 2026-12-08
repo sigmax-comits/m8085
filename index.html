@@ -104,7 +104,13 @@ header{position:fixed;top:0;left:0;right:0;z-index:8000;padding:16px var(--gutte
    script ever transforms it — so the dragon's anchor can never drift.
    All motion (intro, scroll parallax, cursor parallax, float) happens
    on the inner layers below, each owning its own transform. */
-.dragon-wrap{position:absolute;z-index:2;left:50%;top:51%;translate:-50% -50%;height:min(94%,1020px);aspect-ratio:819/1296}
+/* Sized and lowered so the dragon's horns — which touch the very top
+   edge of the PNG — sit fully below the fixed nav (~79px tall) with
+   clear air above them, instead of being cut off behind the bar.
+   Top edge lands at 55% − 41% = 14% of the stage (≈92px even on the
+   shortest 660px stage), and the tail still ends at 96%, inside the
+   stage. The float / scroll parallax travel was reduced to match. */
+.dragon-wrap{position:absolute;z-index:2;left:50%;top:55%;translate:-50% -50%;height:min(82%,900px);aspect-ratio:819/1296}
 .dragon-scroll{position:relative;width:100%;height:100%;will-change:transform}
 .dragon-float{position:relative;width:100%;height:100%;will-change:transform}
 .dragon-base{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 34px 34px rgba(18,39,94,.20))}
@@ -154,7 +160,7 @@ header{position:fixed;top:0;left:0;right:0;z-index:8000;padding:16px var(--gutte
   .hero-stage{height:auto;min-height:0;display:flex;flex-direction:column;padding-top:88px;overflow:hidden}
   .wash-blob{top:30%}
   .hero h1{position:relative;left:auto;top:auto;transform:none;width:100%;font-size:21vw;line-height:.94;padding:4px 18px 0;order:1}
-  .dragon-wrap{position:relative;left:auto;top:auto;translate:none;height:min(56svh,500px);max-width:82vw;align-self:center;margin:-8px auto 6px;order:2}
+  .dragon-wrap{position:relative;left:auto;top:auto;translate:none;height:min(54svh,480px);max-width:82vw;align-self:center;margin:6px auto 6px;order:2}
   .hero-bottom{position:static;width:100%;padding:14px 18px 30px;flex-direction:column;align-items:stretch;gap:18px;order:3}
   .hero-copy{max-width:none;width:100%}
   .live-chip{width:100%;min-width:0}
@@ -277,7 +283,7 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
   .hero h1{font-size:20.5vw}
   .hero h1 .l1{padding-left:0}
   .hero h1 .l2{padding-right:0}
-  .dragon-wrap{height:min(54svh,470px);margin-top:-4px}
+  .dragon-wrap{height:min(52svh,450px);margin-top:2px}
   /* Buttons stack full-width below the body copy — never over the
      dragon or the headline, and their labels are never clipped */
   .hero-ctas{flex-direction:column;flex-wrap:nowrap;align-items:stretch}
@@ -889,7 +895,7 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
       gsap.to(loader,{yPercent:-100,duration:.9,ease:'power4.inOut',delay:.15,onComplete:function(){loader.style.display='none';}});
       gsap.to('.hero h1 .line > span',{y:0,duration:1.25,stagger:.14,ease:'power4.out',delay:.55});
       gsap.fromTo('#dragonScroll',{opacity:0,scale:.965},{opacity:1,scale:1,duration:1.5,ease:'power3.out',delay:.5});
-      gsap.to('#dragonFloat',{y:-13,rotation:.5,duration:3.4,yoyo:true,repeat:-1,ease:'sine.inOut',delay:2});
+      gsap.to('#dragonFloat',{y:-8,rotation:.5,duration:3.4,yoyo:true,repeat:-1,ease:'sine.inOut',delay:2});
       gsap.fromTo('.hero-bottom',{y:26,opacity:0},{y:0,opacity:1,duration:1,ease:'power3.out',delay:1.15});
       /* wash pulse is a CSS keyframe on the `scale` property (see .wash-blob),
          never a GSAP transform — GSAP would bake the blob's percentage
@@ -920,7 +926,7 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
        the breakpoint (rotation, resizing, desktop-site toggle). */
     var dragonMM=gsap.matchMedia();
     dragonMM.add('(min-width:821px) and (hover:hover) and (pointer:fine)',function(){
-      gsap.to('#dragonScroll',{y:-46,ease:'none',overwrite:false,scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1.2}});
+      gsap.to('#dragonScroll',{y:-30,ease:'none',overwrite:false,scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1.2}});
     });
   } else {
     document.querySelectorAll('.reveal').forEach(function(el){el.style.opacity=1;el.style.transform='none';});
