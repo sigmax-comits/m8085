@@ -4,7 +4,7 @@ import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 const META_KEY = 'code-qube-drop-meta';
 const TTL = 180; // 3 minutes, same as the live link
 const MAX_BYTES = 50 * 1024 * 1024; // 50 MB max file
-const CHUNK_BYTES = Math.floor(2.5 * 1024 * 1024); // raw bytes per chunk; base64 stays under Vercel's 4.5 MB function body limit
+const CHUNK_BYTES = 1 * 1024 * 1024; // raw bytes per chunk; base64 (~1.33 MB) stays under both Vercel's 4.5 MB function body limit and the cache per-item size limit (~2 MB, found by live testing)
 const MAX_CHUNKS = Math.ceil(MAX_BYTES / CHUNK_BYTES);
 const MAX_ATTEMPTS = 5;
 

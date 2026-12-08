@@ -696,7 +696,7 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
     <div class="drop-grid reveal">
       <div class="drop-col">
         <h3>Send a <em>file</em></h3>
-        <p>Pick or drop one file and set its pass. The file is split into 2.5 MB chunks and uploaded 3 at a time — watch the progress bar.</p>
+        <p>Pick or drop one file and set its pass. The file is split into 1 MB chunks and uploaded 3 at a time — watch the progress bar.</p>
         <div class="drop-zone" id="dropZone">
           <strong>Drag &amp; drop your file here</strong>
           <span>Photo, PDF, ZIP, document — 50 MB max · live for 3 minutes</span>
@@ -750,7 +750,7 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
             <thead><tr><th colspan="2">The limits — why it is built this way</th></tr></thead>
             <tbody>
               <tr><td><b>50 MB max</b></td><td>One file per drop, <b>50 MB</b> maximum, live for <b>3 minutes</b>. That is the limit this UI enforces before anything is uploaded.</td></tr>
-              <tr><td><b>2.5 MB chunks</b></td><td>A Vercel Function accepts at most <b>4.5 MB per request</b>. So the file never travels whole: it is cut into <b>2.5 MB chunks</b> (≈3.4 MB each once base64-encoded — safely under 4.5 MB), sent <b>3 in parallel</b>, and reassembled in order on download.</td></tr>
+              <tr><td><b>1 MB chunks</b></td><td>A Vercel Function accepts at most <b>4.5 MB per request</b>. So the file never travels whole: it is cut into <b>1 MB chunks</b> (≈1.3 MB each once base64-encoded — safely under 4.5 MB), sent <b>3 in parallel</b>, and reassembled in order on download.</td></tr>
               <tr><td><b>3 min TTL</b></td><td>The server stamps every drop with an <b>expiresAt 180 seconds</b> out — the same pattern as <b>/api/live</b>. At zero, the drop and all its chunks are destroyed; there is no archive and no recovery.</td></tr>
               <tr><td><b>Bandwidth</b></td><td>Every upload and download counts toward your Vercel plan's bandwidth. A full 50 MB drop downloaded once moves roughly <b>100 MB</b> total (50 up + 50 down), so heavy use on a free plan adds up fast.</td></tr>
             </tbody>
@@ -1266,7 +1266,7 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
      POST /api/drop  {action:'start', name, type, size, pass, chunks}
                      -> {id, expiresAt}
      POST /api/drop  {action:'chunk', id, index, data}
-                     data = base64 of that 2.5 MB chunk
+                     data = base64 of that 1 MB chunk
      GET  /api/drop  -> {active, name, type, size, expiresAt, attemptsLeft}
      POST /api/drop  {action:'download', pass}
                      -> {id, token, chunks, name, type, size}
@@ -1276,14 +1276,14 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
           into a Blob and saves it with the original filename
      DELETE /api/drop -> cancels / destroys the drop
    Chunking exists because a Vercel Function body is capped at
-   4.5 MB: a 2.5 MB chunk is ~3.4 MB in base64, safely under it.
+   4.5 MB: a 1 MB chunk is ~1.3 MB in base64, safely under it.
    Uploads and chunk downloads run 3 in parallel with an overall
    progress bar. One active drop at a time.
    ================================================================ */
 (function(){
   var API = 'https://run8085.vercel.app/api/drop';
   var MAX = 50 * 1024 * 1024;          /* 50 MB max */
-  var CHUNK = 2.5 * 1024 * 1024;       /* 2.5 MB chunks */
+  var CHUNK = 1 * 1024 * 1024;         /* 1 MB chunks */
   var PARALLEL = 3;
   function $(id){ return document.getElementById(id); }
   function fmtSize(b){ if(b<1024) return b+' B'; if(b<1048576) return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(2)+' MB'; }
@@ -1369,7 +1369,7 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
     picked=f; pickedUrl=URL.createObjectURL(f);
     var chunks=Math.ceil(f.size/CHUNK);
     fname.textContent=f.name;
-    fmeta.textContent=fmtSize(f.size)+' · '+chunks+' chunk'+(chunks===1?'':'s')+' of 2.5 MB'+(f.type?' · '+f.type:'');
+    fmeta.textContent=fmtSize(f.size)+' · '+chunks+' chunk'+(chunks===1?'':'s')+' of 1 MB'+(f.type?' · '+f.type:'');
     if(f.type.indexOf('image/')===0){ thumb.src=pickedUrl; thumb.style.display='block'; icon.style.display='none'; }
     else { thumb.style.display='none'; thumb.removeAttribute('src'); icon.style.display='flex'; icon.textContent = f.type==='application/pdf' ? 'PDF' : extOf(f.name); }
     card.classList.add('show');
