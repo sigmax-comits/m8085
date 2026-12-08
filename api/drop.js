@@ -9,6 +9,7 @@ const MAX_CHUNKS = Math.ceil(MAX_BYTES / CHUNK_BYTES);
 const MAX_ATTEMPTS = 5;
 
 const chunkKey = (id, i) => `code-qube-drop-chunk:${id}:${i}`;
+const markKey = (id, i) => `code-qube-drop-mark:${id}:${i}`;
 
 const response = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -22,6 +23,10 @@ const response = (body, status = 200) => new Response(JSON.stringify(body), {
 });
 
 const hashPass = (pass, salt) => createHash('sha256').update(salt + ':' + pass).digest('hex');
+// The download token is derived from the stored pass hash and the drop id,
+// so it never has to be written back into the metadata (writing metadata
+// during uploads proved unreliable under parallel chunk uploads).
+const downloadTokenFor = (meta) => createHash('sha256').update(meta.passHash + ':' + meta.id).digest('hex');
 
 function passMatches(pass, meta) {
   const a = Buffer.from(hashPass(pass, meta.salt));
@@ -39,9 +44,11 @@ async function liveMeta() {
 
 async function destroy(meta) {
   if (meta?.id) {
-    await Promise.allSettled(
-      Array.from({ length: meta.chunks || 0 }, (_, i) => getCache().delete(chunkKey(meta.id, i)))
-    );
+    const jobs = [];
+    for (let i = 0; i < (meta.chunks || 0); i++) {
+      jobs.push(getCache().delete(chunkKey(meta.id, i)), getCache().delete(markKey(meta.id, i)));
+    }
+    await Promise.allSettled(jobs);
   }
   await getCache().delete(META_KEY);
 }
@@ -64,7 +71,7 @@ export async function GET(request) {
   if (url.searchParams.has('i')) {
     const meta = await liveMeta();
     if (!meta) return response({ error: 'This drop has expired or does not exist.' }, 404);
-    if (url.searchParams.get('id') !== meta.id || !meta.downloadToken || url.searchParams.get('token') !== meta.downloadToken) {
+    if (url.searchParams.get('id') !== meta.id || url.searchParams.get('token') !== downloadTokenFor(meta)) {
       return response({ error: 'Download not authorised. Enter the pass first.' }, 401);
     }
     const i = Number(url.searchParams.get('i'));
@@ -104,8 +111,6 @@ export async function POST(request) {
       salt,
       passHash: hashPass(pass, salt),
       attempts: 0,
-      received: 0,
-      downloadToken: null,
       expiresAt: Date.now() + TTL * 1000
     };
     await getCache().set(META_KEY, meta, { ttl: TTL, name: 'Temporary CODE QUBE file drop' });
@@ -119,16 +124,17 @@ export async function POST(request) {
     const data = typeof body.data === 'string' ? body.data : '';
     if (!Number.isInteger(i) || i < 0 || i >= meta.chunks || !data) return response({ error: 'Bad chunk.' }, 400);
     if (data.length > Math.ceil(CHUNK_BYTES * 4 / 3) + 1024) return response({ error: 'Chunk too large.' }, 413);
+    // Only the chunk and its tiny marker are written here. The metadata is
+    // never rewritten during upload, so parallel chunk uploads cannot
+    // clobber each other's view of the drop.
     await getCache().set(chunkKey(meta.id, i), data, { ttl: ttlLeft(meta) });
-    meta.received = (meta.received || 0) + 1;
-    await getCache().set(META_KEY, meta, { ttl: ttlLeft(meta) });
-    return response({ ok: true, received: meta.received, chunks: meta.chunks });
+    await getCache().set(markKey(meta.id, i), '1', { ttl: ttlLeft(meta) });
+    return response({ ok: true, chunks: meta.chunks });
   }
 
   if (action === 'download') {
     const meta = await liveMeta();
     if (!meta) return response({ error: 'This drop has expired or does not exist.' }, 404);
-    if ((meta.received || 0) < meta.chunks) return response({ error: 'The upload is still in progress.' }, 409);
     const pass = typeof body.pass === 'string' ? body.pass : '';
     if (!passMatches(pass, meta)) {
       meta.attempts = (meta.attempts || 0) + 1;
@@ -139,12 +145,17 @@ export async function POST(request) {
       await getCache().set(META_KEY, meta, { ttl: ttlLeft(meta) });
       return response({ error: 'Wrong pass.', attemptsLeft: MAX_ATTEMPTS - meta.attempts }, 401);
     }
-    meta.downloadToken = randomUUID();
-    await getCache().set(META_KEY, meta, { ttl: ttlLeft(meta) });
+    // Completeness is checked from the per-chunk markers, not from a
+    // counter in the metadata.
+    const marks = await Promise.all(
+      Array.from({ length: meta.chunks }, (_, i) => getCache().get(markKey(meta.id, i)))
+    );
+    const missing = marks.filter((m) => m !== '1').length;
+    if (missing > 0) return response({ error: 'The upload is still in progress.', missing }, 409);
     return response({
       active: true,
       id: meta.id,
-      token: meta.downloadToken,
+      token: downloadTokenFor(meta),
       chunks: meta.chunks,
       name: meta.name,
       type: meta.type,
