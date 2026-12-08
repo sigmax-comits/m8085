@@ -76,16 +76,25 @@ header{position:fixed;top:0;left:0;right:0;z-index:8000;padding:16px var(--gutte
 }
 
 /* ============ HERO — the dragon stage ============ */
-.hero{position:relative;max-width:1600px;margin:0 auto}
+/* Full-bleed hero: the stage spans the whole viewport width at every
+   size, so the corner florals anchor to the actual screen corners —
+   no inset gap on wide / fullscreen displays. The headline, dragon
+   and bottom row keep their own centred widths, so the composition
+   is unchanged at narrower widths. */
+.hero{position:relative;width:100%;max-width:none;margin:0}
 .hero-stage{position:relative;height:max(660px,100svh);overflow:hidden}
 .wash{position:absolute;inset:0;pointer-events:none}
 .wash-blob{position:absolute;left:50%;top:50%;width:min(1150px,120vw);height:min(780px,90vh);transform:translate(-50%,-53%);border-radius:50%;filter:blur(26px);background:radial-gradient(closest-side,rgba(43,89,195,.72),rgba(96,138,224,.42) 46%,rgba(169,194,242,.22) 68%,rgba(169,194,242,0) 76%);animation:washPulse 7s ease-in-out infinite alternate}
 @keyframes washPulse{from{scale:1}to{scale:1.06}}
 .wash-blob.b2{width:min(700px,80vw);height:min(480px,60vh);transform:translate(-88%,-30%);background:radial-gradient(closest-side,rgba(255,255,255,.85),rgba(255,255,255,0) 70%);filter:blur(18px)}
 .wash-blob.b3{width:min(560px,70vw);height:min(400px,50vh);transform:translate(6%,-6%);background:radial-gradient(closest-side,rgba(255,255,255,.6),rgba(255,255,255,0) 70%);filter:blur(20px)}
-.floral{position:absolute;z-index:1;pointer-events:none;width:min(300px,36vw);opacity:.95}
+.floral{position:absolute;z-index:1;pointer-events:none;display:block;margin:0;width:min(300px,36vw);opacity:.95}
 .floral.tr{top:0;right:0;-webkit-mask-image:radial-gradient(125% 125% at 100% 0%,#000 52%,transparent 76%);mask-image:radial-gradient(125% 125% at 100% 0%,#000 52%,transparent 76%)}
 .floral.bl{bottom:0;left:0;-webkit-mask-image:radial-gradient(125% 125% at 0% 100%,#000 52%,transparent 76%);mask-image:radial-gradient(125% 125% at 0% 100%,#000 52%,transparent 76%)}
+/* Wide / fullscreen displays: scale the corner florals up with the
+   viewport so they still fill the true screen corners edge-to-edge
+   instead of stopping short of them. */
+@media(min-width:1601px){.floral{width:clamp(320px,21vw,460px)}}
 .hero h1{position:absolute;z-index:1;left:50%;top:47%;transform:translate(-50%,-50%);width:min(1180px,94vw);margin:0;font-family:"Playfair Display",serif;font-style:italic;font-weight:500;color:#101114;font-size:clamp(88px,15.5vw,220px);line-height:.96;letter-spacing:-.022em}
 .hero h1 .line{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}
 .hero h1 .line>span{display:inline-block;transform:translateY(112%)}
