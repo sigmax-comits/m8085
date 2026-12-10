@@ -349,6 +349,14 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
 .mini-btn:active{transform:scale(.97)}
 .share-note{margin:18px 0 0;color:var(--muted);font-size:14px;line-height:1.65;max-width:640px}
 .share-note b{color:var(--ink);font-weight:600}
+.share-text{width:100%;margin-top:10px;min-height:96px;border:1px solid rgba(19,20,23,.2);border-radius:20px;background:#fff;color:var(--ink);padding:16px 20px;font-family:Archivo,sans-serif;font-size:14.5px;line-height:1.6;outline:none;resize:vertical;transition:border-color .25s,box-shadow .25s}
+.share-text:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(30,70,184,.14)}
+.share-text::placeholder{color:#9A968A}
+.share-char{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--muted);text-align:right;margin-top:6px}
+.share-live-text{display:none;width:100%;white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.65;color:var(--ink);background:#EEF3FE;border:1px solid rgba(30,70,184,.18);border-radius:14px;padding:14px 16px}
+.share-live-text.show{display:block}
+.live-banner .lb-text{font-size:13.5px;font-weight:600;color:var(--blue-deep);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;display:none}
+.live-banner .lb-text.show{display:block}
 @media(max-width:640px){.share-form{flex-direction:column}.share-go{width:100%}.share-body,.share-head{padding-left:18px;padding-right:18px}}
 
 /* ============ FILE DROP — 3-minute passcode file sharing ============ */
@@ -654,18 +662,22 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
   <!-- SHARE — temporary live link, up for 3 minutes (same /api/live as run8085.vercel.app) -->
   <section id="share">
     <div class="sec-label reveal">04 / SHARE — LIVE LINK</div>
-    <h2 class="sec-title reveal">Share a link.<br>Live for <em>3 minutes.</em></h2>
-    <p class="sec-copy reveal">Paste any link and share it from CODE QUBE. While it is live, anyone who opens the site sees it in the banner at the top — then it <b>expires automatically after 3:00</b>. No account, nothing stored after it ends.</p>
+    <h2 class="sec-title reveal">Share anything.<br>Live for <em>3 minutes.</em></h2>
+    <p class="sec-copy reveal">Paste a link, write any text, a code, a note — or share <b>both together</b>. While it is live, anyone who opens the site sees it in the banner at the top and can copy it — then it <b>expires automatically after 3:00</b>. No account, nothing stored after it ends.</p>
 
     <div class="share-panel reveal">
       <div class="share-head">
-        <div class="share-title"><span class="share-dot" id="shareDot"></span> TEMPORARY LIVE LINK</div>
+        <div class="share-title"><span class="share-dot" id="shareDot"></span> TEMPORARY LIVE SHARE — LINK + TEXT</div>
         <span class="share-status" id="shareStatus">SHARE FOR 3 MINUTES</span>
       </div>
       <div class="share-body">
-        <form class="share-form" id="shareForm">
-          <input class="share-input" id="shareInput" type="url" inputmode="url" autocomplete="off" placeholder="Paste a link to share — https://…" aria-label="Link to share for 3 minutes"/>
-          <button class="share-go" id="shareGo" type="submit">Go Live · 3 Min</button>
+        <form id="shareForm">
+          <div class="share-form">
+            <input class="share-input" id="shareInput" type="text" inputmode="url" autocomplete="off" placeholder="Link (optional) — https://…" aria-label="Link to share for 3 minutes, optional"/>
+            <button class="share-go" id="shareGo" type="submit">Go Live · 3 Min</button>
+          </div>
+          <textarea class="share-text" id="shareText" maxlength="2000" placeholder="Text (optional) — type or paste any text, code, note, message…&#10;Share text alone, a link alone, or both together." aria-label="Text to share for 3 minutes, optional"></textarea>
+          <div class="share-char"><span id="shareChar">0</span> / 2000</div>
         </form>
         <div class="share-quick" aria-label="Quick share">
           <button type="button" data-prefill="https://run8085.vercel.app/M8085%20PC%20SIMULATION.html">＋ PC Simulator</button>
@@ -677,11 +689,12 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
           <span>AUTO-EXPIRES · 3:00</span>
         </div>
         <div class="share-linkbox" id="shareLinkbox">
+          <div class="share-live-text" id="shareLiveText"></div>
           <a id="shareOpen" href="#" target="_blank" rel="noopener noreferrer"></a>
           <button class="mini-btn" type="button" id="shareCopy">Copy</button>
           <button class="mini-btn danger" type="button" id="shareStop">Stop Sharing</button>
         </div>
-        <p class="share-note">This tab talks to the same live-link service as your website (<b>run8085.vercel.app/api/live</b>) — the link, the 3-minute timer and the top banner behave exactly as they do there, restyled to match this UI.</p>
+        <p class="share-note">Link, text, or both — whatever you share goes live for <b>3 minutes</b> in the top banner for every visitor, with one-tap copy, then disappears automatically.</p>
       </div>
     </div>
   </section>
@@ -781,8 +794,10 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
 <!-- LIVE LINK BANNER — shown to every visitor while a link is live -->
 <div class="live-banner" id="liveBanner" role="status">
   <span class="lb-dot"></span>
-  <span class="lb-label">LIVE LINK</span>
+  <span class="lb-label" id="liveBannerLabel">LIVE</span>
+  <span class="lb-text" id="liveBannerText"></span>
   <a id="liveBannerLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+  <button class="lb-close" type="button" id="liveBannerCopy" aria-label="Copy shared text" title="Copy" style="width:auto;padding:0 12px;border-radius:999px;font-size:11px;font-weight:700">Copy</button>
   <span class="lb-time" id="liveBannerTime"></span>
   <button class="lb-close" type="button" id="liveBannerClose" aria-label="Dismiss live link banner">×</button>
 </div>
@@ -1178,9 +1193,9 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
      POST {url} -> {active, url, expiresAt} with a 180s TTL,
      GET -> current live link, DELETE -> stop sharing.
      Restyled here to match the new porcelain UI. ---------- */
-  var sInput=$('shareInput'), sGo=$('shareGo'), sStatus=$('shareStatus'), sExpiry=$('shareExpiry'),
+  var sInput=$('shareInput'), sText=$('shareText'), sGo=$('shareGo'), sStatus=$('shareStatus'), sExpiry=$('shareExpiry'),
       sDot=$('shareDot'), sBox=$('shareLinkbox'), sOpen=$('shareOpen'),
-      banner=$('liveBanner'), bannerLink=$('liveBannerLink'), bannerTime=$('liveBannerTime');
+      banner=$('liveBanner'), bannerLink=$('liveBannerLink'), bannerText=$('liveBannerText'), bannerLabel=$('liveBannerLabel'), bannerTime=$('liveBannerTime');
   var liveState=null, tickTimer=null, bannerDismissedFor=0;
 
   function fmt(n){ return Math.floor(n/60)+':'+String(n%60).padStart(2,'0'); }
@@ -1198,8 +1213,16 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
       return;
     }
     sDot.classList.add('on'); setStatus('● LIVE','ok');
-    sOpen.href=liveState.url; sOpen.textContent=liveState.url; sBox.classList.add('show');
-    bannerLink.href=liveState.url; bannerLink.textContent='Live link · '+liveState.url;
+    var lt=$('shareLiveText');
+    if(liveState.text){ lt.textContent=liveState.text; lt.classList.add('show'); } else { lt.textContent=''; lt.classList.remove('show'); }
+    if(liveState.url){ sOpen.href=liveState.url; sOpen.textContent=liveState.url; sOpen.style.display=''; }
+    else { sOpen.removeAttribute('href'); sOpen.textContent=''; sOpen.style.display='none'; }
+    sBox.classList.add('show');
+    bannerLabel.textContent = liveState.url && liveState.text ? 'LIVE LINK + TEXT' : (liveState.text ? 'LIVE TEXT' : 'LIVE LINK');
+    if(liveState.text){ bannerText.textContent=liveState.text.replace(/\s+/g,' '); bannerText.classList.add('show'); bannerText.title=liveState.text; }
+    else { bannerText.textContent=''; bannerText.classList.remove('show'); }
+    if(liveState.url){ bannerLink.href=liveState.url; bannerLink.textContent=liveState.url; bannerLink.style.display=''; }
+    else { bannerLink.removeAttribute('href'); bannerLink.textContent=''; bannerLink.style.display='none'; }
     if(bannerDismissedFor!==liveState.expiresAt) banner.classList.add('show');
     var tick=function(){
       var left=Math.max(0, Math.ceil((liveState.expiresAt-Date.now())/1000));
@@ -1216,23 +1239,45 @@ footer span{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacin
       liveState = (x && x.active) ? x : null; renderLive();
     }).catch(function(){ /* API unreachable from here — keep the current panel state */ });
   }
+  sText.addEventListener('input',function(){ $('shareChar').textContent=sText.value.length; });
+  function sharePayload(){
+    var u=sInput.value.trim(), t=sText.value.trim();
+    /* If the link box holds plain text (not a URL), treat it as text —
+       so pasting anything in either box just works. */
+    if(u && !/^(https?:\/\/|www\.)/i.test(u) && !/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(u)){
+      t = t ? u+'\n'+t : u; u='';
+    }
+    if(u && !/^https?:\/\//i.test(u)) u='https://'+u;
+    var url='';
+    if(u){ var parsed; try{ parsed=new URL(u); }catch(err){ return {error:'ENTER A VALID LINK, OR PUT TEXT IN THE TEXT BOX'}; }
+      if(['http:','https:'].indexOf(parsed.protocol)===-1) return {error:'ONLY HTTP / HTTPS LINKS'};
+      url=parsed.href; }
+    if(!url && !t) return {error:'ADD A LINK, TEXT, OR BOTH FIRST'};
+    var body={}; if(url) body.url=url; if(t) body.text=t.slice(0,2000);
+    return {body:body};
+  }
   $('shareForm').addEventListener('submit',function(e){
     e.preventDefault();
-    var u=sInput.value.trim();
-    if(!u){ setStatus('PASTE A LINK FIRST','err'); sInput.focus(); return; }
-    var parsed; try{ parsed=new URL(u); }catch(err){ setStatus('ENTER A VALID URL','err'); return; }
-    if(['http:','https:'].indexOf(parsed.protocol)===-1){ setStatus('ONLY HTTP / HTTPS LINKS','err'); return; }
-    sInput.disabled=true; sGo.disabled=true; sGo.textContent='Sharing…'; setStatus('SHARING…');
-    fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:parsed.href})})
+    var p=sharePayload();
+    if(p.error){ setStatus(p.error,'err'); (sInput.value.trim()?sText:sInput).focus(); return; }
+    sInput.disabled=true; sText.disabled=true; sGo.disabled=true; sGo.textContent='Sharing…'; setStatus('SHARING…');
+    fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(p.body)})
       .then(function(r){ return r.json().then(function(x){ if(!r.ok) throw new Error(x.error||'Unable to share'); return x; }); })
       .then(function(x){
-        liveState=x; bannerDismissedFor=0; sInput.value=''; renderLive();
+        liveState=x; bannerDismissedFor=0; sInput.value=''; sText.value=''; $('shareChar').textContent='0'; renderLive();
       })
       .catch(function(err){ setStatus((err.message||'Unable to share').toUpperCase(),'err'); })
-      .finally(function(){ sInput.disabled=false; sGo.disabled=false; sGo.textContent='Go Live · 3 Min'; });
+      .finally(function(){ sInput.disabled=false; sText.disabled=false; sGo.disabled=false; sGo.textContent='Go Live · 3 Min'; });
   });
+  function liveCopyText(){
+    if(!liveState) return '';
+    return [liveState.text||'', liveState.url||''].filter(Boolean).join('\n');
+  }
   $('shareCopy').addEventListener('click',function(){
-    if(liveState && liveState.url) copyText(liveState.url,function(){ setStatus('LINK COPIED','ok'); });
+    var c=liveCopyText(); if(c) copyText(c,function(){ setStatus('COPIED','ok'); });
+  });
+  $('liveBannerCopy').addEventListener('click',function(){
+    var c=liveCopyText(); if(c) copyText(c,function(){ $('liveBannerCopy').textContent='Copied ✓'; setTimeout(function(){ $('liveBannerCopy').textContent='Copy'; },1600); });
   });
   $('shareStop').addEventListener('click',function(){
     fetch(API,{method:'DELETE'}).catch(function(){}).finally(function(){ liveState=null; renderLive(); });
