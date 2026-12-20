@@ -4,7 +4,7 @@ import { getCache } from '@vercel/functions';
 // Single slot, 180s TTL — same pattern as api/drop.js.
 const KEY = 'code-qube-live-link';
 const TTL = 180; // 3 minutes
-const MAX_TEXT = 2000;
+const MAX_TEXT = 10000;
 
 const response = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
