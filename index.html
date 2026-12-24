@@ -1306,15 +1306,6 @@ input,textarea,select{max-width:100%}
 @media(max-width:1240px){.nav-links{gap:12px}}
 </style>
 
-<style>
-/* Adsterra placements */
-.ad-slot{display:flex;justify-content:center;align-items:center;margin:28px auto;max-width:100%;overflow:hidden}
-.ad-slot iframe{border:0;display:block;max-width:100%}
-.ad-label{font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.45;text-align:center;margin:18px auto -14px}
-.ad-side{position:fixed;top:50%;transform:translateY(-50%);z-index:40}
-.ad-side-left{left:8px}.ad-side-right{right:8px}
-@media(max-width:1399px){.ad-side{display:none}}
-</style>
 </head>
 <body>
 <!-- CODE QUBE icon system: flat geometric line icons, 24px grid, 1.5 stroke, cobalt on porcelain. No gradients, no gloss. -->
@@ -1442,7 +1433,6 @@ input,textarea,select{max-width:100%}
   <!-- TICKER -->
   <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
 
-<div class="ad-label">Advertisement</div><div class="ad-slot ad-top" data-ad="top"></div>
   <!-- ABOUT -->
   <section id="about">
     <div class="sec-label reveal"><span>01 / WHY IT EXISTS</span><span>NO HARDWARE NEEDED</span></div>
@@ -1540,7 +1530,6 @@ input,textarea,select{max-width:100%}
     <p class="sec-copy reveal" style="margin-top:14px;font-size:14px">The demo above is a preview. The full simulator — editor, assembler, memory and stack — opens from your live site, unchanged.</p>
   </section>
 
-<div class="ad-label">Advertisement</div><div class="ad-slot ad-300" data-ad="box300"></div>
   <!-- FEATURES -->
   <section id="features">
     <div class="sec-label reveal"><span>04 / BUILT FOR LEARNING</span><span>REGISTERS · MEMORY · PROGRAMS</span></div>
@@ -1572,7 +1561,7 @@ input,textarea,select{max-width:100%}
   </section>
 
   <!-- INSTRUCTIONS -->
-<div class="ad-label">Advertisement</div><div class="ad-slot ad-native"><script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/701d774a2de034c7dd5eb208f2f287f4"></script><div id="container-701d774a2de034c7dd5eb208f2f287f4"></div></div>
+</div>
   <section id="instructions">
     <div class="sec-label reveal"><span>05 / INSTRUCTION SET</span><span>74 INSTRUCTIONS · 246 OPCODES</span></div>
     <h2 class="sec-title reveal">Tap an instruction.<br>See what it <em>does.</em></h2>
@@ -1588,7 +1577,6 @@ input,textarea,select{max-width:100%}
     </div>
   </section>
 
-<div class="ad-label">Advertisement</div><div class="ad-slot ad-468" data-ad="banner468"></div>
   <!-- SHARE — temporary live link, up for 3 minutes (same /api/live as run8085.vercel.app) -->
   <section id="share">
     <div class="ghost" aria-hidden="true">3:00</div>
@@ -3119,42 +3107,5 @@ input,textarea,select{max-width:100%}
 
 </script>
 
-<div class="ad-side ad-side-left" data-ad="side600"></div>
-<div class="ad-side ad-side-right" data-ad="side300"></div>
-<script>
-(function(){
- var B={
-  top728:{key:'379cc6e8c4cc28b957eb3dd78e22b2e0',w:728,h:90},
-  top320:{key:'441f0d05ef229698ab7a8570797a36fa',w:320,h:50},
-  box300:{key:'1b5001ceea8155fedd693a6eb2169245',w:300,h:250},
-  banner468:{key:'b739e065ecb107ff28a6c6ba312f0876',w:468,h:60},
-  side300:{key:'0a20183009f3deeb392a0cd607d2c0ae',w:160,h:300},
-  side600:{key:'c6208f160444cf0816183161738cbd8c',w:160,h:600}
- };
- function load(el,cfg){
-  if(!el||el.dataset.loaded)return; el.dataset.loaded='1';
-  var f=document.createElement('iframe');
-  f.width=cfg.w; f.height=cfg.h; f.scrolling='no'; f.frameBorder='0';
-  f.setAttribute('title','Advertisement');
-  f.style.cssText='border:0;overflow:hidden;max-width:100%';
-  f.srcdoc='<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;padding:0;overflow:hidden}</style></head><body>'
-   +'<script>atOptions={\'key\':\''+cfg.key+'\',\'format\':\'iframe\',\'height\':'+cfg.h+',\'width\':'+cfg.w+',\'params\':{}};<\/script>'
-   +'<script src="https://bauval.org/22/'+cfg.key+'"><\/script>'
-   +'</body></html>';
-  el.appendChild(f);
- }
- var top=document.querySelector('[data-ad="top"]');
- load(top, window.innerWidth>=760?B.top728:B.top320);
- load(document.querySelector('[data-ad="box300"]'),B.box300);
- if(window.innerWidth>=520) load(document.querySelector('[data-ad="banner468"]'),B.banner468);
-
- if(window.innerWidth>=1400){
-   load(document.querySelector('[data-ad="side600"]'),B.side600);
-   load(document.querySelector('[data-ad="side300"]'),B.side300);
- }
-})();
-</script>
-<script src="https://bauval.org/23/24edf1b9e4bcae0acbe8aa1c7d7f1a51"></script>
-<script src="https://bauval.org/24/23bcd03fcfba3fbdddb1f4de97de1b33"></script>
 </body>
 </html>
